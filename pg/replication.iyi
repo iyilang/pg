@@ -39,7 +39,7 @@ pub abstract class Handler
   #
   # ```
   # class MyHandler < Pg::Replication::Handler
-  #   def received(data : XLogData, connection : Pg::Replication::Connection, &) : Nil
+  #   def received(data : XLogData, connection : Pg::Replication::Connection, & : -> Nil) : Nil
   #     yield
   #     connection.last_wal_byte_flushed = data.wal_end
   #     if data.message.is_a?(Commit)
@@ -48,7 +48,7 @@ pub abstract class Handler
   #   end
   # end
   # ```
-  abstract def received(data : XLogData, connection : Connection, &) : Nil
+  abstract def received(data : XLogData, connection : Connection, & : -> Nil) : Nil
 
   # Override these with any of the `WALMessage` subclasses to handle
   # receiving replication messages of that type.
