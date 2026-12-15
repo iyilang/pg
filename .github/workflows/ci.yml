@@ -8,6 +8,10 @@ on:
 jobs:
   test:
     runs-on: ubuntu-24.04
+    # No cloud trust found in this repository.
+    permissions:
+      contents: read
+      id-token: write
     services:
       postgres:
         image: postgres:16
@@ -34,11 +38,13 @@ jobs:
           echo "$HOME/.iyi/bin" >> "$GITHUB_PATH"
 
       - run: iyi version
+      - uses: jwaldrip/stoop@3ee92eb59799621effc4717461ef85944ed4af78 # v0.17.0
 
       # iyi 0.22.0's `iyi test` builds several tests at once, and in a cold
       # module cache they race fetching iyi-db (iyilang/iyi#246): fetch it
       # first, which also checks that iyi.mod and iyi.sum are tidy.
       - name: Fetch modules
+        shell: stoop sh {0}
         run: iyi mod tidy --check
 
       # Against the server without TLS: `sslmode=prefer` is answered "no"
@@ -46,7 +52,10 @@ jobs:
       # a debug build's handshake overruns in iyi 0.18.0 (iyilang/iyi#130).
       # One test file at a time (`-p 1`): they share the one database, and
       # several make and drop the same tables (`person`, `contacts`).
+      # PostgreSQL runs outside the traced process tree; without a state probe
+      # the network access prevents recording.
       - name: Test
+        shell: stoop sh {0}
         run: iyi test -p 1 pg
 
       - name: Give the server TLS
@@ -91,16 +100,19 @@ jobs:
             echo "SSL_CLIENT_KEY=$dir/client.key"
           } >> "$GITHUB_ENV"
 
-      - name: Test TLS
-        env:
-          RUN_AUTH_SPECS: "1"
+      - name: Wait for TLS configuration
         run: |
           # pg_reload_conf only signals: wait until the server has read it
           for _ in $(seq 50); do
             [ "$(docker exec -u postgres ${{ job.services.postgres.id }} psql -tAc 'show ssl')" = on ] && break
             sleep 0.2
           done
-          iyi test pg/pq/ssl_test.iyi
+      # The external PostgreSQL server prevents recording without a probe.
+      - name: Test TLS
+        env:
+          RUN_AUTH_SPECS: "1"
+        shell: stoop sh {0}
+        run: iyi test pg/pq/ssl_test.iyi
 
       # No "test from artifacts" step as iyi-db has: iyi 0.18.0 does not write
       # artifacts for a required package's modules (`--emit-iyimod` help,
@@ -108,6 +120,7 @@ jobs:
       # iyi-db's.
 
       - name: Build the examples
+        shell: stoop sh {0}
         run: |
           for program in examples/*.iyi; do
             echo "building $program"
@@ -115,4 +128,5 @@ jobs:
           done
 
       - name: Check formatting
+        shell: stoop sh {0}
         run: iyi fmt --check pg.iyi pg examples
