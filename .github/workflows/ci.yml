@@ -54,9 +54,10 @@ jobs:
       # a debug build's handshake overruns in iyi 0.18.0 (iyilang/iyi#130).
       # One test file at a time (`-p 1`): they share the one database, and
       # several make and drop the same tables (`person`, `contacts`).
-      # PostgreSQL runs outside the traced process tree; without a state probe
-      # the network access prevents recording.
+      # Service state is outside the trace, so always run database tests.
       - name: Test
+        env:
+          STOOP_FULL: "1"
         shell: stoop sh {0}
         run: iyi test -p 1 pg
 
@@ -109,9 +110,10 @@ jobs:
             [ "$(docker exec -u postgres ${{ job.services.postgres.id }} psql -tAc 'show ssl')" = on ] && break
             sleep 0.2
           done
-      # The external PostgreSQL server prevents recording without a probe.
+      # The externally configured TLS service must be tested on every run.
       - name: Test TLS
         env:
+          STOOP_FULL: "1"
           RUN_AUTH_SPECS: "1"
         shell: stoop sh {0}
         run: iyi test pg/pq/ssl_test.iyi
