@@ -39,6 +39,8 @@ jobs:
 
       - run: iyi version
       - uses: jwaldrip/stoop@3ee92eb59799621effc4717461ef85944ed4af78 # v0.17.0
+        with:
+          scope: ci
 
       # iyi 0.22.0's `iyi test` builds several tests at once, and in a cold
       # module cache they race fetching iyi-db (iyilang/iyi#246): fetch it
