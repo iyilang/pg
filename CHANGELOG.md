@@ -1,3 +1,12 @@
+## v0.6.1
+
+Fixes API documentation generation and consumer imports on iyi 0.22.0.
+
+* Describe the block type (`& : -> Nil`) on
+  `Pg::Replication::Handler#received`, matching overrides, and examples.
+* Pass `"0"` (`String`) instead of `'0'` (`Char`) to `String#ends_with?`
+  in `Pg::TimeTz#to_s`.
+
 ## v0.6.0
 
 Requires iyi 0.22.0 and iyi-db 0.6.0. 0.22.0 writes `iyi.sum` lines as

@@ -263,7 +263,7 @@ import pg/pg/replication::{Handler, Connection}
 import pg/pg/replication/messages::*
 
 class MyHandler < Handler
-  def received(data : XLogData, connection : Connection, &) : Nil
+  def received(data : XLogData, connection : Connection, & : -> Nil) : Nil
     yield
     connection.last_wal_byte_flushed = data.wal_end
     connection.last_wal_byte_applied = data.wal_end if data.message.is_a?(Commit)
