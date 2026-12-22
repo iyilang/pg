@@ -32,7 +32,7 @@ pub class TimeTz < CustomValue
       micros = time.nanoseconds // 1000
       if micros > 0
         fraction = micros.to_s.rjust(6, '0')
-        while fraction.ends_with?('0')
+        while fraction.ends_with?("0")
           fraction = fraction[0, fraction.size - 1]
         end
         io << '.' << fraction
