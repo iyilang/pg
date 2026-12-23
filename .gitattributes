@@ -1,3 +1,4 @@
-# GitHub has no iyi language yet (github-linguist/linguist#8424), so read .iyi
-# as Crystal, whose grammar it shares. Drop this once Linguist knows iyi.
-*.iyi linguist-language=Crystal
+# GitHub has no iyi language yet (github-linguist/linguist#8424), so highlight
+# .iyi with Crystal's grammar and leave it out of the language stats, so it is
+# not listed as Crystal. Drop this once Linguist knows iyi.
+*.iyi linguist-language=Crystal linguist-detectable=false
